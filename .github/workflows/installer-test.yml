@@ -10,10 +10,6 @@ on:
       - "image/**"
       - "tests/**"
       - ".github/workflows/installer-test.yml"
-      - "install/**"
-      - "image/**"
-      - "tests/**"
-      - ".github/workflows/installer-test.yml"
   pull_request:
     paths:
       - "install/**"
