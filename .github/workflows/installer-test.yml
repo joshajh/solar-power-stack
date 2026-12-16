@@ -1,15 +1,37 @@
 name: installer-test
 
+# One run per change: PRs run amd64 only, main and the nightly schedule add arm64 under
+# QEMU (slow). Only changes to files the tests exercise trigger a run.
 on:
   push:
+    branches: [main]
+    paths:
+      - "install/**"
+      - "image/**"
+      - "tests/**"
+      - ".github/workflows/installer-test.yml"
   pull_request:
+    paths:
+      - "install/**"
+      - "image/**"
+      - "tests/**"
+      - ".github/workflows/installer-test.yml"
+  schedule:
+    - cron: "17 3 * * *"
+
+concurrency:
+  group: installer-test-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   debian12:
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     strategy:
+      fail-fast: false
       matrix:
-        platform: [linux/amd64, linux/arm64]
+        # QEMU arm64 only on main and the nightly run, never on PRs.
+        platform: ${{ fromJSON(github.event_name == 'pull_request' && '["linux/amd64"]' || '["linux/amd64","linux/arm64"]') }}
     steps:
       - uses: actions/checkout@v4
       # QEMU lets the x86 runner run arm64 containers.
